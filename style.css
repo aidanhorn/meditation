@@ -138,3 +138,18 @@ button:focus-visible {
   transform: scaleX(1);
   transition: transform 0.8s linear;
 }
+
+a {
+  color: #8a857b;
+}
+
+a.install {
+  font-size: 0.85rem;
+}
+
+/* Already installed, so there is nothing to explain. */
+@media (display-mode: standalone) {
+  a.install {
+    display: none;
+  }
+}

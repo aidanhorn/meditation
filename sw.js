@@ -5,6 +5,7 @@
 const CACHE = 'meditation-timer';
 const FILES = [
   './',
+  'install.html',
   'style.css',
   'app.js',
   'manifest.webmanifest',
