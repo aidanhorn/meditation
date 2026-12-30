@@ -185,3 +185,18 @@ showData();
 
 // Registered after the track has arrived, so it isn't downloaded twice.
 loadTrack().then(() => navigator.serviceWorker?.register('sw.js'));
+
+// On Android, Install opens the browser's own install prompt. Without one (on a
+// computer or iPhone, say) the link goes to the instructions page as usual.
+let installPrompt = null;
+addEventListener('beforeinstallprompt', event => {
+  if (!/Android/i.test(navigator.userAgent)) return;
+  event.preventDefault();
+  installPrompt = event;
+});
+document.querySelector('a.install').addEventListener('click', event => {
+  if (!installPrompt) return;
+  event.preventDefault();
+  installPrompt.prompt();
+  installPrompt = null; // The browser allows each prompt to be shown only once.
+});
