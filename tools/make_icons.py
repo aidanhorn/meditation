@@ -2,7 +2,7 @@
 """Draw the app icons: a struck bowl seen from above, ringing."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ICONS = Path(__file__).resolve().parent.parent / "icons"
 # (radius, line width, colour) as fractions of the icon; no width means a filled dot.
@@ -29,3 +29,17 @@ draw(512).save(ICONS / "icon-512.png")
 # Android may crop a maskable icon to a circle, so keep clear of the edges.
 draw(512, 0.8).save(ICONS / "icon-maskable-512.png")
 draw(180, 0.9).save(ICONS / "apple-touch-icon.png")
+
+
+def share_image():
+    """The picture shown when the site is shared. Kept inside the middle square,
+    because some apps crop the sides off."""
+    image = Image.new("RGB", (1200, 630), "#000000")
+    image.paste(draw(360), (420, 50))
+    pen = ImageDraw.Draw(image)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-ExtraLight.ttf", 64)
+    pen.text((600, 500), "Meditation Timer", font=font, fill="#cfcac2", anchor="mm")
+    return image
+
+
+share_image().save(ICONS / "share.png")
