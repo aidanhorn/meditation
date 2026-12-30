@@ -110,7 +110,7 @@ button:focus-visible {
 }
 
 #status {
-  min-height: 3em;
+  min-height: 1.5em;
 }
 
 .controls {

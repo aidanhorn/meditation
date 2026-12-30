@@ -11,7 +11,6 @@ const audio = $('bells');
 
 let state = 'idle'; // idle | running | paused | done
 let wakeLock = null;
-let screenMaySleep = false;
 
 // The whole sit is one file, held in memory before Start is offered, so losing
 // signal mid-sit can't stop the bells. Every bell is inside it, so no timer of
@@ -50,8 +49,10 @@ function render() {
   setText('minutes', String(minutesSat()));
   let status = '';
   if (state === 'paused') status = 'Paused';
-  else if (audio.currentTime < SETTLE) status = 'Settle in';
-  else if (screenMaySleep) status = 'Your screen may sleep. The bells will carry on.';
+  else if (audio.currentTime < SETTLE) {
+    // Counts down so that silence at zero shows the sound is off.
+    status = `First bell in ${Math.ceil(SETTLE - audio.currentTime)}`;
+  }
   setText('status', status);
 }
 
@@ -71,11 +72,9 @@ async function keepAwake() {
     if (state !== 'running') return void lock.release();
     wakeLock?.release();
     wakeLock = lock;
-    screenMaySleep = false;
   } catch {
-    screenMaySleep = true;
+    // The phone refused, so the screen may sleep. The bells carry on anyway.
   }
-  render();
 }
 
 function allowSleep() {
