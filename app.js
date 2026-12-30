@@ -106,7 +106,9 @@ function finish() {
   if (state !== 'running' && state !== 'paused') return;
   const minutes = minutesSat();
   $('total').textContent = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
-  setText('share', 'Share this app');
+  // A phone can briefly pair this script with an older saved page that has no
+  // share button, and that must never break Stop.
+  if ($('share')) setText('share', 'Share this app');
   show(minutes ? 'done' : 'idle');
   allowSleep();
   audio.pause();
@@ -165,7 +167,7 @@ holdButton($('stop'), finish);
 $('start').addEventListener('click', () => (audio.src ? start() : loadTrack()));
 $('resume').addEventListener('click', () => audio.play());
 $('again').addEventListener('click', () => show('idle'));
-$('share').addEventListener('click', async () => {
+$('share')?.addEventListener('click', async () => {
   const url = new URL('./', location.href).href;
   try {
     if (navigator.share) return await navigator.share({ title: 'Meditation Timer', url });
