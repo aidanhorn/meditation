@@ -15,12 +15,22 @@ let wakeLock = null;
 // The whole sit is one file, held in memory before Start is offered, so losing
 // signal mid-sit can't stop the bells. Every bell is inside it, so no timer of
 // ours has to run while the phone is locked.
+let loading = false;
+
 async function loadTrack() {
-  $('start').disabled = true;
-  $('start').textContent = 'Preparing…';
+  if (loading) return;
+  loading = true;
+  $('start').textContent = 'Start';
+  // Kept in the same cache as sw.js uses, and only ever downloaded once: the
+  // name changes if the track does.
+  const cache = await self.caches?.open('meditation-timer');
   try {
-    const response = await fetch(TRACK);
-    if (!response.ok) throw new Error(`${TRACK}: ${response.status}`);
+    let response = await cache?.match(TRACK);
+    if (!response) {
+      response = await fetch(TRACK);
+      if (!response.ok) throw new Error(`${TRACK}: ${response.status}`);
+      await cache?.put(TRACK, response.clone());
+    }
     let blob = await response.blob();
     // Stored gzipped. Some servers unpack it on the way, so look before unpacking.
     const [first, second] = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
@@ -29,12 +39,17 @@ async function loadTrack() {
       blob = await new Response(unpacked).blob();
     }
     audio.src = URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
-    $('start').textContent = 'Start';
   } catch (error) {
     console.error(error);
+    await cache?.delete(TRACK); // A damaged copy mustn't be used again.
     $('start').textContent = 'Try again';
   }
-  $('start').disabled = false;
+  loading = false;
+}
+
+async function showData() {
+  const bytes = await downloads.read();
+  setText('data', `Works offline · ${Math.round(bytes / 1000)} kB downloaded today`);
 }
 
 // Read from the track's own position, so it always agrees with the bells and
@@ -164,6 +179,9 @@ if ('mediaSession' in navigator) {
     }
   }
 }
+
+downloads.onChange = showData;
+showData();
 
 // Registered after the track has arrived, so it isn't downloaded twice.
 loadTrack().then(() => navigator.serviceWorker?.register('sw.js'));
