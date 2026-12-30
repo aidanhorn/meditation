@@ -147,10 +147,28 @@ a.install {
   font-size: 0.85rem;
 }
 
-/* Already installed, so there is nothing to explain. */
+/* Pinned to the foot of the end screen, and only offered by the installed app. */
+#done {
+  position: relative;
+}
+
+#share {
+  display: none;
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  min-height: 2.75rem;
+  font-size: 0.85rem;
+  color: #8a857b;
+}
+
+/* Already installed, so there is nothing to explain, only something to share. */
 @media (display-mode: standalone) {
   a.install {
     display: none;
+  }
+
+  #share {
+    display: block;
   }
 }
 
